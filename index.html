@@ -41,6 +41,8 @@ li b{white-space:nowrap}
 .tombol{display:block;text-align:center;background:#5b2a86;color:#fff;border-radius:14px;padding:12px;margin-top:10px;font-weight:700;text-decoration:none}
 #info{text-align:center;font-weight:700}
 .mengambang{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;background:#ffc94a;color:#2b1c00;text-decoration:none;font-weight:800;font-family:'Baloo 2',system-ui,sans-serif;font-size:.95rem;box-shadow:0 6px 18px #0005;opacity:.9;transition:opacity .3s,transform .3s}.mengambang.sembunyi{opacity:0;transform:scale(.8);pointer-events:none}
+.lengkap{text-align:center;margin:16px 0 0}
+.lengkap a{color:var(--tx);font-weight:700}
 .catatan{text-align:center;color:var(--mut);font-size:.9rem;margin:8px 0 0}
 .qris{text-align:center}
 .qris img{width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto}
@@ -72,6 +74,7 @@ li b{white-space:nowrap}
     <ul id="daftar"></ul>
   </section>
   <section id="aksi" hidden><h2>Konfirmasi donasi</h2></section>
+  <p class="lengkap"><a href="https://docs.google.com/spreadsheets/u/1/d/e/2PACX-1vRJ9jQqoYHxK4ysZ9FBUS917hPTd970FrRZmke_nvTFMZTIyPCjwp2aYGK09VltMR7zJviyUGtXLqOP/pubhtml?gid=1440098862&single=true" target="_blank" rel="noopener">Lihat tabel lengkap (Google Sheet)</a></p>
 </main>
 <a href="#qris" class="mengambang" id="tombolDonasi" aria-label="Donasi lewat QRIS">Donasi</a>
 <script>

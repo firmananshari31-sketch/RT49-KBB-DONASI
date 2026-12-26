@@ -93,6 +93,8 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
+// nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
+const VERSI = "3";
 
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + n.toLocaleString("id-ID");
@@ -170,8 +172,15 @@ if(!CSV_URL){
     .then(t=>{isi(bacaCSV(t)); $("info").textContent=data.length?"":"Belum ada donasi yang tercatat."})
     .catch(()=>{$("info").textContent="Data belum bisa dimuat. Coba buka ulang halaman ini."});
   muat();
-  setInterval(muat,60000);                                   // perbarui setiap 1 menit
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden) muat();}); // perbarui saat kembali ke halaman
+  setInterval(muat,60000);                                   // perbarui data setiap 1 menit
+  // cek versi halaman: jika file di server sudah berubah, halaman reload sendiri
+  const cekVersi=()=>fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"})
+    .then(r=>r.ok?r.text():"")
+    .then(t=>{const m=t.match(/const VERSI = "([^"]+)"/); if(m && m[1]!==VERSI) location.reload();})
+    .catch(()=>{});
+  setInterval(cekVersi,300000);                              // cek setiap 5 menit
+  cekVersi();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){ muat(); cekVersi(); }}); // perbarui saat kembali ke halaman
 }
 </script>
 </body>

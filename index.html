@@ -25,10 +25,10 @@ body{margin:0;background:var(--bg);color:var(--tx);font:1rem/1.5 Nunito,system-u
 .banner img{display:block;width:100%;height:auto}
 main{max-width:600px;margin:12px auto 0;padding:0 14px 32px}
 .saldo{background:var(--emas);color:#2b1c00;border-radius:24px;padding:20px;text-align:center}
-.saldo .angka{font-size:2.6rem;font-weight:800}
-.dua{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.saldo .angka{font-size:min(2.6rem,10vw);font-weight:800;overflow-wrap:anywhere}
+.dua{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dua div{color:#fff;border-radius:18px;padding:14px}
-.dua .angka{font-size:1.35rem}
+.dua .angka{font-size:min(1.35rem,5.6vw);overflow-wrap:anywhere}
 .in{background:#087a55}.out{background:#c2364a}
 section{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
 h2{margin:0 0 10px;font-size:1.3rem}
@@ -36,7 +36,8 @@ input{width:100%;padding:10px 14px;border-radius:12px;border:2px solid #8b7be0;b
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #8b7be077}
 li small{display:block;color:var(--mut)}
-li b{white-space:nowrap}
+li span{min-width:0;overflow-wrap:anywhere}
+li b{white-space:nowrap;flex-shrink:0}
 .plus{color:var(--masuk)}.min{color:var(--keluar)}
 .tombol{display:block;text-align:center;background:#5b2a86;color:#fff;border-radius:14px;padding:12px;margin-top:10px;font-weight:700;text-decoration:none}
 #info{text-align:center;font-weight:700}
@@ -57,6 +58,7 @@ li b{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.jalur{animation:none;transform:none}.ticker{overflow-x:auto}}
 .catatan{text-align:center;color:var(--mut);font-size:.9rem;margin:8px 0 0}
 .qris{text-align:center}
+img{max-width:100%;height:auto}
 .qris img{width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto}
 .qris p{margin:8px 0 0;font-size:.95rem}
 </style>
@@ -101,7 +103,7 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
 // nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
-const VERSI = "5";
+const VERSI = "6";
 
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + n.toLocaleString("id-ID");

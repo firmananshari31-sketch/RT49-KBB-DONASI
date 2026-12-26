@@ -49,6 +49,7 @@ li b{white-space:nowrap}
 .bar{height:14px;background:#8882;border-radius:99px;overflow:hidden}
 .bar div{height:100%;width:0;background:var(--masuk);border-radius:99px;transition:width .6s}
 .target p{margin:8px 0 0;text-align:center;font-weight:700}
+.ucapan{display:block;color:var(--mut);font-style:italic;margin-top:2px}
 .catatan{text-align:center;color:var(--mut);font-size:.9rem;margin:8px 0 0}
 .qris{text-align:center}
 .qris img{width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto}
@@ -94,7 +95,7 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
 // nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
-const VERSI = "3";
+const VERSI = "4";
 
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + n.toLocaleString("id-ID");
@@ -130,6 +131,7 @@ function tampil(){
     const li=document.createElement("li"), kiri=document.createElement("span"),
       tgl=document.createElement("small"), n=document.createElement("b");
     tgl.textContent=d.tgl; kiri.append(d.nama,tgl);
+    if(d.masuk && d.ucapan){ const u=document.createElement("small"); u.className="ucapan"; u.textContent="“"+d.ucapan+"”"; kiri.append(u); }
     n.textContent=d.masuk?"+"+rp(d.masuk):"−"+rp(d.keluar);
     n.className=d.masuk?"plus":"min";
     li.append(kiri,n); return li;
@@ -139,7 +141,7 @@ function tampil(){
 function isi(rows){
   const mulai=rows.findIndex(r=>r[0].trim()=="No");
   if(mulai<0) throw new Error("format");
-  data=rows.slice(mulai+1).map(r=>({tgl:r[1],nama:r[2]||(angka(r[4])?"Pengeluaran":"Hamba Allah"),masuk:angka(r[3]),keluar:angka(r[4])}))
+  data=rows.slice(mulai+1).map(r=>({tgl:r[1],nama:r[2]||(angka(r[4])?"Pengeluaran":"Hamba Allah"),masuk:angka(r[3]),keluar:angka(r[4]),ucapan:(r[5]||"").trim()}))
     .filter(d=>d.masuk||d.keluar).reverse();
   const m=data.reduce((a,d)=>a+d.masuk,0), k=data.reduce((a,d)=>a+d.keluar,0);
   $("masuk").textContent=rp(m); $("keluar").textContent=rp(k); $("saldo").textContent=rp(m-k);

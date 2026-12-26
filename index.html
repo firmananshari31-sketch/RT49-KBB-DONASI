@@ -51,7 +51,7 @@ li b{white-space:nowrap;flex-shrink:0}
 .bar div{height:100%;width:0;background:var(--masuk);border-radius:99px;transition:width .6s}
 .target p{margin:8px 0 0;text-align:center;font-weight:700}
 .ucapan{display:block;color:var(--mut);font-style:italic;margin-top:2px}
-.ticker{overflow:hidden;white-space:nowrap;background:var(--card);border-radius:12px;margin:0 0 12px;padding:9px 0;font-weight:700;color:var(--tx)}
+.ticker{overflow:hidden;white-space:nowrap;background:var(--card);border-radius:12px;margin:0 0 12px;padding:8px 0;font-size:.8rem;font-weight:700;color:var(--tx)}
 .jalur{display:inline-block;animation:geser 45s linear infinite;will-change:transform}
 .ticker:hover .jalur,.ticker:active .jalur,.jalur.diam{animation-play-state:paused}
 @keyframes geser{from{transform:translateX(100vw)}to{transform:translateX(-50%)}}
@@ -103,7 +103,7 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
 // nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
-const VERSI = "6";
+const VERSI = "7";
 
 const $ = id => document.getElementById(id);
 const rp = n => "Rp" + n.toLocaleString("id-ID");

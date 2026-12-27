@@ -65,6 +65,13 @@ li b{white-space:nowrap;flex-shrink:0}
 .besar{position:fixed;inset:0;z-index:30;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;color:#fff}
 .besar[hidden]{display:none}
 .besar img{max-width:100%;max-height:85%;object-fit:contain}
+.panitia dl{margin:0;background:var(--card);border-radius:14px;padding:4px 14px}
+.panitia dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #8883}
+.panitia dl div:last-child{border-bottom:0}
+.panitia dt{color:var(--mut);flex-shrink:0}
+.panitia dd{margin:0;text-align:right;font-weight:700;min-width:0}
+.lipat{display:block;width:100%;margin-top:10px;padding:10px;font:inherit;font-weight:800;background:var(--card);color:var(--tx);border:2px solid #e0b040;border-radius:12px;cursor:pointer}
+.lipat[hidden]{display:none}
 .catatan{text-align:center;color:var(--mut);font-size:.9rem;margin:8px 0 0}
 .qris{text-align:center}
 img{max-width:100%;height:auto}
@@ -98,11 +105,22 @@ img{max-width:100%;height:auto}
     <h2>Rincian donasi dan pengeluaran</h2>
     <input id="cari" type="search" placeholder="Cari nama atau keterangan" aria-label="Cari nama atau keterangan">
     <ul id="daftar"></ul>
+    <button type="button" class="lipat" id="lipat" hidden></button>
   </section>
   <section id="aksi" hidden><h2>Konfirmasi donasi</h2></section>
   <section class="galeri" id="galeri" hidden>
     <h2>📸 Galeri Kegiatan</h2>
     <div class="kisi" id="kisi"></div>
+  </section>
+  <section class="panitia">
+    <h2>Susunan Panitia Peringatan Hari Besar Islam (PHBI)</h2>
+    <dl>
+      <div><dt>Penasihat</dt><dd>Ketua RW 01 &amp; PLT Ketua RT 49</dd></div>
+      <div><dt>Pembina</dt><dd>Ustadz Nasir</dd></div>
+      <div><dt>Ketua Panitia</dt><dd>Firman</dd></div>
+      <div><dt>Bendahara</dt><dd>Bude Nizar</dd></div>
+      <div><dt>Seksi Acara / MC</dt><dd>Bapak Nanang</dd></div>
+    </dl>
   </section>
   <p class="lengkap"><a href="https://docs.google.com/spreadsheets/u/1/d/e/2PACX-1vRJ9jQqoYHxK4ysZ9FBUS917hPTd970FrRZmke_nvTFMZTIyPCjwp2aYGK09VltMR7zJviyUGtXLqOP/pubhtml?gid=1440098862&single=true" target="_blank" rel="noopener">Lihat tabel lengkap (Google Sheet)</a></p>
 </main>
@@ -117,7 +135,7 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
 // nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
-const VERSI = "10";
+const VERSI = "12";
 // daftar foto galeri: tambah baris baru untuk foto berikutnya (foto pertama jadi foto utama)
 const FOTO = [
   {file:"foto-1.jpg", ket:"Rapat persiapan Isra Mi'raj RT.49"},
@@ -185,9 +203,18 @@ FOTO.forEach(f=>{
 });
 $("besar").onclick=()=>$("besar").hidden=true;
 
+let semua=false;           // false: hanya 5 terbaru yang tampil
+const BATAS=5;
 function tampil(){
   const kata=$("cari").value.toLowerCase();
-  $("daftar").replaceChildren(...data.filter(d=>d.nama.toLowerCase().includes(kata)).map(d=>{
+  const cocok=data.filter(d=>d.nama.toLowerCase().includes(kata));
+  // saat mencari, semua hasil ditampilkan
+  const tampilkan=(semua||kata)?cocok:cocok.slice(0,BATAS);
+  const tombol=$("lipat");
+  tombol.hidden=!!kata||cocok.length<=BATAS;
+  tombol.textContent=semua?"Tutup ▲":"Lihat semua ("+cocok.length+" catatan) ▼";
+  tombol.setAttribute("aria-expanded",semua);
+  $("daftar").replaceChildren(...tampilkan.map(d=>{
     const li=document.createElement("li"), kiri=document.createElement("span"),
       tgl=document.createElement("small"), n=document.createElement("b");
     tgl.textContent=d.tgl; kiri.append(d.nama,tgl);
@@ -223,6 +250,7 @@ function isi(rows){
   $("aksi").append(a); $("aksi").hidden=false;
 });
 $("cari").oninput=tampil;
+$("lipat").onclick=()=>{ semua=!semua; tampil(); if(!semua) $("daftar").scrollIntoView({block:"center"}); };
 new IntersectionObserver(e=>e.forEach(x=>$("tombolDonasi").classList.toggle("sembunyi",x.isIntersecting)),{threshold:.3}).observe($("qris"));
 
 if(!CSV_URL){

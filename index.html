@@ -143,6 +143,8 @@ img{max-width:100%;height:auto}
 </main>
 <div class="besar" id="besar" hidden><img id="besarImg" alt=""><p>Ketuk untuk menutup</p></div>
 <a href="#qris" class="mengambang" id="tombolDonasi" aria-label="Donasi lewat QRIS">Donasi</a>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 // ISI TIGA LINK INI
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRJ9jQqoYHxK4ysZ9FBUS917hPTd970FrRZmke_nvTFMZTIyPCjwp2aYGK09VltMR7zJviyUGtXLqOP/pub?gid=1440098862&single=true&output=csv";   // link "Publikasikan ke web" format CSV
@@ -152,13 +154,28 @@ const WA_URL = "https://wa.me/6281998428420?text=Assalamualaikum%2C%20saya%20ing
 // isi target donasi dalam rupiah, contoh 5000000 (0 = bar target disembunyikan)
 const TARGET = 6000000;
 // nomor versi halaman: ubah angkanya setiap kali file ini diperbarui
-const VERSI = "16";
+const VERSI = "17";
 // daftar foto galeri: tambah baris baru untuk foto berikutnya (foto pertama jadi foto utama)
 const FOTO = [
   {file:"foto-1.jpg", ket:"Rapat persiapan Isra Mi'raj RT.49"},
 ];
 
 const $ = id => document.getElementById(id);
+
+// animasi hanya jika GSAP termuat dan HP tidak meminta "kurangi gerakan"
+const animasi = !!(window.gsap && window.ScrollTrigger) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const nilaiLama = {};
+// angka menghitung naik, hanya bila nilainya berubah
+function hitung(id,n){
+  const el=$(id), lama=nilaiLama[id]||0;
+  if(nilaiLama[id]===n) return;
+  nilaiLama[id]=n;
+  if(!animasi || lama===n){ el.textContent=rp(n); return; }
+  const o={v:lama};
+  gsap.to(o,{v:n,duration:1.2,ease:"power1.out",overwrite:true,
+    onUpdate:()=>el.textContent=rp(Math.round(o.v)),
+    onComplete:()=>el.textContent=rp(nilaiLama[id])});
+}
 const rp = n => "Rp" + n.toLocaleString("id-ID");
 const angka = s => Number(String(s||"").trim().replace(/[.,]\d{2}$/,"").replace(/[^\d-]/g,"")) || 0;
 let data = [];
@@ -231,6 +248,7 @@ function tampil(){
   tombol.hidden=!!kata||cocok.length<=BATAS;
   tombol.textContent=semua?"Tutup ▲":"Lihat semua ("+cocok.length+" catatan) ▼";
   tombol.setAttribute("aria-expanded",semua);
+  if(animasi) setTimeout(()=>ScrollTrigger.refresh(),0); // tinggi halaman berubah
   $("daftar").replaceChildren(...tampilkan.map(d=>{
     const li=document.createElement("li"), kiri=document.createElement("span"),
       tgl=document.createElement("small"), n=document.createElement("b");
@@ -248,11 +266,13 @@ function isi(rows){
   data=rows.slice(mulai+1).map(r=>({tgl:r[1],nama:r[2]||(angka(r[4])?"Pengeluaran":"Hamba Allah"),masuk:angka(r[3]),keluar:angka(r[4]),ucapan:(r[5]||"").trim()}))
     .filter(d=>d.masuk||d.keluar).reverse();
   const m=data.reduce((a,d)=>a+d.masuk,0), k=data.reduce((a,d)=>a+d.keluar,0);
-  $("masuk").textContent=rp(m); $("keluar").textContent=rp(k); $("saldo").textContent=rp(m-k);
+  hitung("masuk",m); hitung("keluar",k); hitung("saldo",m-k);
   ticker();
   if(TARGET>0){
     const persen=Math.min(100,Math.round(m/TARGET*100));
-    $("target").hidden=false; $("isiBar").style.width=persen+"%";
+    $("target").hidden=false;
+    if(animasi){ $("isiBar").style.transition="none"; gsap.to($("isiBar"),{width:persen+"%",duration:1.4,ease:"power2.out"}); }
+    else $("isiBar").style.width=persen+"%";
     $("teksTarget").textContent="Terkumpul "+rp(m)+" dari target "+rp(TARGET)+" ("+persen+"%)";
   }
   const u=rows.find(r=>r[0].startsWith("Terakhir"));
@@ -268,6 +288,16 @@ if(WA_URL) $("kirimBukti").href=WA_URL;
   $("aksi").append(a); $("aksi").hidden=false;
 });
 $("cari").oninput=tampil;
+if(animasi){
+  gsap.registerPlugin(ScrollTrigger);
+  // muncul bergantian saat halaman dibuka
+  gsap.from([".banner",".menu",".saldo",".dua"],{opacity:0,y:24,duration:.6,stagger:.15,ease:"power2.out",clearProps:"all"});
+  // galeri dan panitia muncul saat digulir
+  [".galeri",".panitia"].forEach(k=>gsap.from(k,{opacity:0,y:40,duration:.7,ease:"power2.out",clearProps:"all",scrollTrigger:{trigger:k,start:"top 90%",once:true}}));
+  // tombol QRIS berdenyut sekali
+  gsap.to(".aksiQris a",{scale:1.08,duration:.35,yoyo:true,repeat:1,stagger:.2,scrollTrigger:{trigger:".aksiQris",start:"top 85%",once:true}});
+  window.addEventListener("load",()=>ScrollTrigger.refresh());
+}
 $("lipat").onclick=()=>{ semua=!semua; tampil(); if(!semua) $("daftar").scrollIntoView({block:"center"}); };
 new IntersectionObserver(e=>e.forEach(x=>$("tombolDonasi").classList.toggle("sembunyi",x.isIntersecting)),{threshold:.3}).observe($("qris"));
 
